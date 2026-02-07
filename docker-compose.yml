@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  neo4j:
+    image: neo4j:5.12
+    container_name: bharatcontent-neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/password
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    networks:
+      - bharatcontent-network
+
+  mongodb:
+    image: mongo:6.0
+    container_name: bharatcontent-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+      - MONGO_INITDB_DATABASE=bharatcontent-ai
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - bharatcontent-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: bharatcontent-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - bharatcontent-network
+
+  minio:
+    image: minio/minio:latest
+    container_name: bharatcontent-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - bharatcontent-network
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  mongodb_data:
+  redis_data:
+  minio_data:
+
+networks:
+  bharatcontent-network:
+    driver: bridge
